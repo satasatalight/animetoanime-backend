@@ -7,7 +7,7 @@ dev:
 	./mvnw -Dspring-boot.run.profiles=$(p) spring-boot:run 
 
 test:
-	./mvnw test -Dtest=$(t)#$(s)
+	./mvnw test -Dtest=$(t)#$(s) -Dspring-boot.run.profiles=$(p)
 
 build:
 	./mvnw package -Dmaven.test.skip
