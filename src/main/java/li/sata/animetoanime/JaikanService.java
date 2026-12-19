@@ -92,8 +92,8 @@ public class JaikanService implements AnimeService {
         // staff and character actors can overlap
         // use hashmap to avoid duplicates and merge VA's who also have staff positions
         HashMap<Integer, Staff> staffMap = new HashMap<>();
-        Staff.fromJaikanCharacters(jaikanCharacterList, staffMap, malid);
-        Staff.fromJaikanStaff(jaikanStaffList, staffMap, malid);
+        Staff.fromJaikanCharacterList(jaikanCharacterList, staffMap, malid);
+        Staff.fromJaikanStaffList(jaikanStaffList, staffMap, malid);
 
         return new ArrayList<>(staffMap.values());
     }

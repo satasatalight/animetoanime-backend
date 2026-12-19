@@ -36,15 +36,24 @@ public class Staff extends Entry {
     }
 
     // place initial list of staff into map
-    public static void fromJaikanStaff(List<JaikanStaff> jaikanStaff, HashMap<Integer, Staff> staffMap, int sourceId) {
+    public static void fromJaikanStaffList(List<JaikanStaff> jaikanStaff, HashMap<Integer, Staff> staffMap, int sourceId) {
         for (JaikanStaff staff : jaikanStaff) {
-            Staff newStaff = new Staff(staff, sourceId);
+            Staff newStaff = staffMap.getOrDefault(staff.person.id, new Staff(staff, sourceId));
+
+            // check for overlapping voice actor
+            if (newStaff instanceof VoiceActor) {
+                // add all staff roles on top of VA positions
+                for (String position : staff.positions) {
+                    newStaff.positions.add(position);
+                }
+            }
+
             staffMap.put(staff.person.id, newStaff);
         }
     }
 
     // extract a full list of voice actors from a character list (one voice actor can voice multiple characters in the same anime)
-    public static void fromJaikanCharacters(List<JaikanCharacter> jaikanCharacters, HashMap<Integer, Staff> staffMap, int sourceId) {
+    public static void fromJaikanCharacterList(List<JaikanCharacter> jaikanCharacters, HashMap<Integer, Staff> staffMap, int sourceId) {
         for(JaikanCharacter jaikanCharacter : jaikanCharacters) {
             fromJaikanCharacter(jaikanCharacter, staffMap, sourceId);
         }
