@@ -10,9 +10,19 @@ import jakarta.persistence.Entity;
 @Entity
 public class VoiceActor extends Staff {
     @ElementCollection
-    public List<Character> characters;
+    public List<Character> characters = new ArrayList<>();
 
     VoiceActor() {}
+
+    // duplicating voice actors
+    public VoiceActor(VoiceActor va) {
+        this.name = va.name;
+        this.positions = va.positions;
+        this.imageUrl = va.imageUrl;
+        this.entryId = va.entryId;
+        this.sourceId = va.sourceId;
+        this.characters.addAll(va.characters);
+    }
 
     VoiceActor(Staff staff) {
         this.name = staff.name;
@@ -20,7 +30,6 @@ public class VoiceActor extends Staff {
         this.imageUrl = staff.imageUrl;
         this.entryId = staff.entryId;
         this.sourceId = staff.sourceId;
-        this.characters = new ArrayList<>();
     }
 
     VoiceActor(JaikanVoiceActor jaikanVoiceActor, int sourceId) {
@@ -29,6 +38,5 @@ public class VoiceActor extends Staff {
         this.imageUrl = jaikanVoiceActor.person.images.firstDefault();
         this.entryId = jaikanVoiceActor.person.id;
         this.sourceId = sourceId;
-        this.characters = new ArrayList<>();
     }
 }

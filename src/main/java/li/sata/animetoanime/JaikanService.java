@@ -92,8 +92,8 @@ public class JaikanService implements AnimeService {
         // staff and character actors can overlap
         // use hashmap to avoid duplicates and merge VA's who also have staff positions
         HashMap<Integer, Staff> staffMap = new HashMap<>();
-        Staff.fromJaikanStaff(jaikanStaffList, staffMap, malid);
-        Staff.fromJaikanCharacters(jaikanCharacterList, staffMap, malid);
+        Staff.fromJaikanCharacterList(jaikanCharacterList, staffMap, malid);
+        Staff.fromJaikanStaffList(jaikanStaffList, staffMap, malid);
 
         return new ArrayList<>(staffMap.values());
     }
@@ -114,8 +114,8 @@ public class JaikanService implements AnimeService {
 
         // combine overlapping voice and staff roles for anime
         HashMap<Integer, Anime> animeMap = new HashMap<>();
-        Anime.fromJaikanAnimePositions(jaikanAnimePositionList, animeMap, malid);
         Anime.fromJaikanVoicePositions(jaikanVoicePositionList, animeMap, malid);
+        Anime.fromJaikanAnimePositions(jaikanAnimePositionList, animeMap, malid);
 
         return new ArrayList<>(animeMap.values());
     }

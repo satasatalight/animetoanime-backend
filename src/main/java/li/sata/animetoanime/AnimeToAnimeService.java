@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import li.sata.animetoanime.genericmodels.Anime;
 import li.sata.animetoanime.genericmodels.Entry;
 import li.sata.animetoanime.genericmodels.Staff;
+import li.sata.animetoanime.genericmodels.VoiceActor;
 import li.sata.animetoanime.repomodels.DailyData;
 
 @Service
@@ -89,7 +90,10 @@ public class AnimeToAnimeService {
             // create deep copy of staff list1
             ArrayList<Staff> intersection = new ArrayList<>();
             for (Staff staff : staffList1) {
-                intersection.add(new Staff(staff));
+                if (staff instanceof VoiceActor)
+                    intersection.add(new VoiceActor((VoiceActor) staff));
+                else 
+                    intersection.add(new Staff(staff));
             }
 
             // check for an overlapping staff member

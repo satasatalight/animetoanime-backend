@@ -10,6 +10,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
+import jakarta.persistence.OrderColumn;
 import li.sata.animetoanime.genericmodels.Anime;
 import li.sata.animetoanime.genericmodels.Entry;
 
@@ -27,6 +28,7 @@ public class DailyData {
     public Anime anime2;
 
     @OneToMany(cascade = CascadeType.ALL)
+    @OrderColumn(name="sequence")
     public List<Entry> shortestPath;
 
     // set to current time from UTC+14 (farthest time zone in the future)
