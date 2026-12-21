@@ -7,12 +7,12 @@ import java.util.List;
 import li.sata.animetoanime.jaikanmodels.JaikanCharacter;
 import li.sata.animetoanime.jaikanmodels.JaikanStaff;
 import li.sata.animetoanime.jaikanmodels.JaikanVoiceActor;
-import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 
 @Entity
 public class Staff extends Entry {
-    @ElementCollection
+    @Column(length = 500)
     public List<String> positions = new ArrayList<>();
 
     public Staff() {}
