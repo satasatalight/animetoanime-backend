@@ -18,6 +18,22 @@ import li.sata.animetoanime.genericmodels.Staff;
 import li.sata.animetoanime.genericmodels.VoiceActor;
 import li.sata.animetoanime.repomodels.DailyData;
 
+class AnimeSummary {
+    public int id;
+    public String name;
+    public String imageUrl;
+
+    AnimeSummary(Anime a) {
+        this.id = a.entryId;
+        this.name = a.name;
+        this.imageUrl = a.imageUrl;
+    }
+
+    public static AnimeSummary toSummary(Anime a) {
+        return new AnimeSummary(a);
+    }
+}
+
 @RestController
 public class WebController {
     AnimeToAnimeService service;
@@ -28,27 +44,12 @@ public class WebController {
         service = s;
     }
 
-    class AnimeSummary {
-        public int id;
-        public String name;
-        public String imageUrl;
-
-        AnimeSummary(Anime a) {
-            this.id = a.entryId;
-            this.name = a.name;
-            this.imageUrl = a.imageUrl;
-        }
-
-        public AnimeSummary toSummary(Anime a) {
-            return new AnimeSummary(a);
-        }
-    }
-
-    // return barebones anime list 
+    // return list of anime a staff member worked on
     @CrossOrigin
     @GetMapping("/anime/list")
-    public List<Staff> getAnimeStaff(@RequestParam int id) {
-        return service.getAnimeStaff(id);
+    public List<AnimeSummary> getStaffAnime(@RequestParam int id) {
+        return service.getStaffAnime(id).stream()
+            .map(AnimeSummary::toSummary).toList();
     }
     
     class StaffSummary {
@@ -70,11 +71,12 @@ public class WebController {
         }
     }
 
-    // return barebones staff list 
+    // return list of staff that worked on an anime
     @CrossOrigin
     @GetMapping("/staff/list")
-    public List<Anime> getStaffAnime(@RequestParam int id) {
-        return service.getStaffAnime(id);
+    public List<StaffSummary> getAnimeStaff(@RequestParam int id) {
+        return null;
+        // return service.getAnimeStaff(id);
     }
 
     class AnimeRoles {
