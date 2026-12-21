@@ -13,7 +13,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import li.sata.animetoanime.genericmodels.Anime;
+import li.sata.animetoanime.genericmodels.Character;
 import li.sata.animetoanime.genericmodels.Staff;
+import li.sata.animetoanime.genericmodels.VoiceActor;
 import li.sata.animetoanime.repomodels.DailyData;
 
 @RestController
@@ -26,20 +28,105 @@ public class WebController {
         service = s;
     }
 
+    class AnimeSummary {
+        public int id;
+        public String name;
+        public String imageUrl;
+
+        AnimeSummary(Anime a) {
+            this.id = a.entryId;
+            this.name = a.name;
+            this.imageUrl = a.imageUrl;
+        }
+
+        public AnimeSummary toSummary(Anime a) {
+            return new AnimeSummary(a);
+        }
+    }
+
+    // return barebones anime list 
     @CrossOrigin
-    @GetMapping("/getAnimeStaff")
+    @GetMapping("/anime/list")
     public List<Staff> getAnimeStaff(@RequestParam int id) {
         return service.getAnimeStaff(id);
     }
     
+    class StaffSummary {
+        public int id;
+        public String name;
+        public String imageUrl;
+        public boolean isVoiceActor = false;
+
+        StaffSummary(Staff s) {
+            if (s instanceof VoiceActor)
+                isVoiceActor = true;
+            this.id = s.entryId;
+            this.name = s.name;
+            this.imageUrl = s.imageUrl;
+        }
+
+        public StaffSummary toSummary(Staff s) {
+            return new StaffSummary(s);
+        }
+    }
+
+    // return barebones staff list 
     @CrossOrigin
-    @GetMapping("/getStaffAnime")
+    @GetMapping("/staff/list")
     public List<Anime> getStaffAnime(@RequestParam int id) {
         return service.getStaffAnime(id);
     }
+
+    class AnimeRoles {
+        public List<String> roles;
+
+        public AnimeRoles(Anime a) {
+            roles = a.role;
+        }
+    }
+
+    // return a staff member's roles on an anime
+    // (from staff member's position) (sourceId of staff, entryId of anime)
+    @CrossOrigin 
+    @GetMapping ("/anime/roles")
+    public AnimeRoles getAnimeRoles(@RequestParam int sourceId, @RequestParam int entryId) {
+        return null;
+    }
+
+    class StaffCredits {
+        public List<String> credits;
+
+        public StaffCredits(Staff s) {
+            credits = s.positions;
+        }
+    }
+
+    // return a staff member's credits on an anime
+    // (from anime's position) (sourceId of anime, entryId of staff)
+    @CrossOrigin 
+    @GetMapping ("/staff/credits")
+    public StaffCredits getStaffCredits(@RequestParam int sourceId, @RequestParam int entryId) {
+        return null;
+    }
+
+    class VACharacters {
+        public List<Character> characters;
+
+        public VACharacters(VoiceActor v) {
+            characters = v.characters;
+        }
+    }
+
+    // return a voice actor's credits on an anime
+    // (from anime's position) (sourceId of anime, entryId of voice actor)
+    @CrossOrigin 
+    @GetMapping ("/staff/characters")
+    public VACharacters getVACharacters(@RequestParam int sourceId, @RequestParam int entryId) {
+        return null;
+    }
     
     @CrossOrigin
-    @GetMapping("/getDailyGame")
+    @GetMapping("/daily")
     public DailyData getDailyGame(@RequestParam LocalDate date) {
         return service.getDailyData(date);
     }
