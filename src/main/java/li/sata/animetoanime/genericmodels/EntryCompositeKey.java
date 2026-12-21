@@ -7,4 +7,11 @@ import java.io.Serializable;
 public class EntryCompositeKey implements Serializable{
     public int entryId;
     public int sourceId;
+
+    public EntryCompositeKey(int e, int s) {
+        entryId = e;
+        sourceId = s;
+    }
+
+    public EntryCompositeKey() {}
 }

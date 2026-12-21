@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import li.sata.animetoanime.genericmodels.Anime;
 import li.sata.animetoanime.genericmodels.Character;
+import li.sata.animetoanime.genericmodels.EntryCompositeKey;
 import li.sata.animetoanime.genericmodels.Staff;
 import li.sata.animetoanime.genericmodels.VoiceActor;
 import li.sata.animetoanime.repomodels.DailyData;
@@ -57,11 +58,15 @@ class StaffSummary {
 @RestController
 public class WebController {
     AnimeToAnimeService service;
+    StaffRepository staffRepo;
+    AnimeRepository animeRepo;
     
     private String cronPassword = System.getenv("A2A_CRON_PASSWORD");
 
-    WebController(AnimeToAnimeService s){
-        service = s;
+    WebController(AnimeToAnimeService t, StaffRepository s, AnimeRepository a){
+        service = t;
+        staffRepo = s;
+        animeRepo = a;
     }
 
     // return list of anime a staff member worked on
@@ -94,8 +99,13 @@ public class WebController {
     // (from staff member's position) (sourceId of staff, entryId of anime)
     @CrossOrigin 
     @GetMapping ("/anime/roles")
-    public AnimeRoles getAnimeRoles(@RequestParam int sourceId, @RequestParam int entryId) {
-        return null;
+    public AnimeRoles getAnimeRoles(@RequestParam int entryId, @RequestParam int sourceId) {
+        Anime a = animeRepo.findById(new EntryCompositeKey(entryId, sourceId)).orElse(null);
+
+        if (a != null)
+            return new AnimeRoles(a);
+        else 
+            return null;
     }
 
     class StaffCredits {
@@ -110,8 +120,13 @@ public class WebController {
     // (from anime's position) (sourceId of anime, entryId of staff)
     @CrossOrigin 
     @GetMapping ("/staff/credits")
-    public StaffCredits getStaffCredits(@RequestParam int sourceId, @RequestParam int entryId) {
-        return null;
+    public StaffCredits getStaffCredits(@RequestParam int entryId, @RequestParam int sourceId) {
+        Staff s = staffRepo.findById(new EntryCompositeKey(entryId, sourceId)).orElse(null);
+
+        if (s != null)
+            return new StaffCredits(s);
+        else 
+            return null;
     }
 
     class VACharacters {
@@ -127,7 +142,12 @@ public class WebController {
     @CrossOrigin 
     @GetMapping ("/staff/characters")
     public VACharacters getVACharacters(@RequestParam int sourceId, @RequestParam int entryId) {
-        return null;
+        VoiceActor v = (VoiceActor) staffRepo.findById(new EntryCompositeKey(entryId, sourceId)).orElse(null);
+
+        if (v != null)
+            return new VACharacters(v);
+        else 
+            return null;
     }
     
     @CrossOrigin
