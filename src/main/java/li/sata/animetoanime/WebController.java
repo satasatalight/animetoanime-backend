@@ -34,6 +34,26 @@ class AnimeSummary {
     }
 }
 
+class StaffSummary {
+    public int id;
+    public String name;
+    public String imageUrl;
+    public boolean isVoiceActor = false;
+
+    StaffSummary(Staff s) {
+        if (s instanceof VoiceActor)
+            isVoiceActor = true;
+        this.id = s.entryId;
+        this.name = s.name;
+        this.imageUrl = s.imageUrl;
+    }
+
+    public static StaffSummary toSummary(Staff s) {
+        return new StaffSummary(s);
+    }
+}
+
+
 @RestController
 public class WebController {
     AnimeToAnimeService service;
@@ -45,6 +65,7 @@ public class WebController {
     }
 
     // return list of anime a staff member worked on
+    // (staff perspective)
     @CrossOrigin
     @GetMapping("/anime/list")
     public List<AnimeSummary> getStaffAnime(@RequestParam int id) {
@@ -52,31 +73,13 @@ public class WebController {
             .map(AnimeSummary::toSummary).toList();
     }
     
-    class StaffSummary {
-        public int id;
-        public String name;
-        public String imageUrl;
-        public boolean isVoiceActor = false;
-
-        StaffSummary(Staff s) {
-            if (s instanceof VoiceActor)
-                isVoiceActor = true;
-            this.id = s.entryId;
-            this.name = s.name;
-            this.imageUrl = s.imageUrl;
-        }
-
-        public StaffSummary toSummary(Staff s) {
-            return new StaffSummary(s);
-        }
-    }
-
     // return list of staff that worked on an anime
+    // (anime perspective)
     @CrossOrigin
     @GetMapping("/staff/list")
     public List<StaffSummary> getAnimeStaff(@RequestParam int id) {
-        return null;
-        // return service.getAnimeStaff(id);
+        return service.getAnimeStaff(id).stream()
+            .map(StaffSummary::toSummary).toList();
     }
 
     class AnimeRoles {
