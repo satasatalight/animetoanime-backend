@@ -74,7 +74,7 @@ public class WebController {
     @CrossOrigin
     @GetMapping("/anime/list")
     public List<AnimeSummary> getStaffAnime(@RequestParam int id) {
-        return service.getStaffAnime(id).stream()
+        return service.getStaffAnime(id).list.stream()
             .map(AnimeSummary::toSummary).toList();
     }
     
@@ -83,7 +83,7 @@ public class WebController {
     @CrossOrigin
     @GetMapping("/staff/list")
     public List<StaffSummary> getAnimeStaff(@RequestParam int id) {
-        return service.getAnimeStaff(id).stream()
+        return service.getAnimeStaff(id).list.stream()
             .map(StaffSummary::toSummary).toList();
     }
 

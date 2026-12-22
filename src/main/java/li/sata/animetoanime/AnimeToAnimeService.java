@@ -71,9 +71,19 @@ public class AnimeToAnimeService {
     }
 
     public List<Entry> findShortestPath(Anime anime1, Anime anime2){
+        List<Entry> res;
+
+        // managing all database saves
+        ArrayList<CompletableFuture<Void>> allFutures = new ArrayList<>();
+
         // get staff lists for both anime
-		List<Staff> staffList1 = getAnimeStaff(anime1.entryId);
-		List<Staff> staffList2 = getAnimeStaff(anime2.entryId);
+        StaffFuture f1 = getAnimeStaff(anime1.entryId);
+        allFutures.add(f1.future);
+		List<Staff> staffList1 = f1.list;
+
+        StaffFuture f2 = getAnimeStaff(anime2.entryId);
+        allFutures.add(f2.future);
+		List<Staff> staffList2 = f2.list;
 
         // if both are unreachable, give up on search
         if(staffList1.isEmpty() && staffList2.isEmpty())
@@ -81,9 +91,9 @@ public class AnimeToAnimeService {
 
         // start at reachable anime
         else if(staffList1.isEmpty())
-            return searchShortestPath(anime2, anime1);
+            res = searchShortestPath(anime2, anime1, allFutures);
         else if(staffList2.isEmpty())
-            return searchShortestPath(anime1, anime2);
+            res = searchShortestPath(anime1, anime2, allFutures);
 
         // if both are reachable,
         else{
@@ -101,17 +111,25 @@ public class AnimeToAnimeService {
 
             // shortcut answer if both staff lists contain a matching member
             if(!intersection.isEmpty())
-                return Arrays.asList(anime1, intersection.get(0), anime2);
-
-            // otherwise, start at smaller list
-            if(staffList2.size() > staffList1.size())
-                return searchShortestPath(anime1, anime2);
-            else 
-                return searchShortestPath(anime2, anime1);
+                res = Arrays.asList(anime1, intersection.get(0), anime2);
+            else {
+                // otherwise, start at smaller list
+                if(staffList2.size() > staffList1.size())
+                    res = searchShortestPath(anime1, anime2, allFutures);
+                else 
+                    res = searchShortestPath(anime2, anime1, allFutures);
+            }
         }
+
+        // wait for all database saves to complete
+        CompletableFuture.allOf(
+            allFutures.toArray(new CompletableFuture[allFutures.size()])
+        ).join();
+
+        return res;
     }
 
-    private List<Entry> searchShortestPath(Anime start, Anime end){
+    private List<Entry> searchShortestPath(Anime start, Anime end, ArrayList<CompletableFuture<Void>> allFutures){
         Queue<Anime> animeQueue = new LinkedList<>();
 
         HashMap<Integer, Staff> animeParentMap = new HashMap<>(); 
@@ -125,7 +143,9 @@ public class AnimeToAnimeService {
 
             System.out.println("Visting Anime: " + curAnime.name);
 
-            List<Staff> animeStaff = getAnimeStaff(curAnime.entryId);
+            StaffFuture sf = getAnimeStaff(curAnime.entryId);
+            allFutures.add(sf.future);
+            List<Staff> animeStaff = sf.list;
 
             // jaikan returned a 500 http error:
             // add anime to the back of the queue to try again later
@@ -155,7 +175,9 @@ public class AnimeToAnimeService {
 
                 System.out.println("Visting Staff: " + curStaff.name);
 
-                List<Anime> staffAnimes = getStaffAnime(curStaff.entryId);
+                AnimeFuture af = getStaffAnime(curStaff.entryId);
+                allFutures.add(af.future);
+                List<Anime> staffAnimes = af.list;
 
                 // if repo returned an error (null value), 
                 if(staffAnimes == null){
@@ -213,30 +235,46 @@ public class AnimeToAnimeService {
         return dailyRepo.findById(date).orElse(null);
     }
 
-    public List<Staff> getAnimeStaff(int id){
-        List<Staff> res = staffRepo.findAllBySourceId(id);
+    class StaffFuture {
+        public CompletableFuture<Void> future = null;
+        public List<Staff> list;
+    }
 
-        if (res == null || res.isEmpty()) {
-            res = animeService.getAnimeStaff(id);
+    public StaffFuture getAnimeStaff(int id){
+        StaffFuture res = new StaffFuture();
+        List<Staff> list = staffRepo.findAllBySourceId(id);
 
-            final List<Staff> finalRes = res;
-            if(res != null)
-                CompletableFuture.runAsync(() -> staffRepo.saveAll(finalRes));
+        if (list == null || list.isEmpty()) {
+            list = animeService.getAnimeStaff(id);
+
+            final List<Staff> finalRes = list;
+            if(list != null)
+                res.future = CompletableFuture.runAsync(() -> staffRepo.saveAll(finalRes));
         }
+
+        res.list = list;
 
         return res;
     }
 
-    public List<Anime> getStaffAnime(int id){
-        List<Anime> res = animeRepo.findAllBySourceId(id);
+    class AnimeFuture {
+        public CompletableFuture<Void> future = null;
+        public List<Anime> list;
+    }
 
-        if(res == null || res.isEmpty()) {
-            res = animeService.getStaffAnime(id);
+    public AnimeFuture getStaffAnime(int id){
+        AnimeFuture res = new AnimeFuture();
+        List<Anime> list = animeRepo.findAllBySourceId(id);
 
-            final List<Anime> finalRes = res;
-            if(res != null)
-                CompletableFuture.runAsync(() -> animeRepo.saveAll(finalRes));
+        if(list == null || list.isEmpty()) {
+            list = animeService.getStaffAnime(id);
+
+            final List<Anime> finalRes = list;
+            if(list != null)
+                res.future = CompletableFuture.runAsync(() -> animeRepo.saveAll(finalRes));
         }
+
+        res.list = list;
 
         return res;
     }
