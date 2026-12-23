@@ -1,6 +1,7 @@
 package li.sata.animetoanime;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import li.sata.animetoanime.genericmodels.Anime;
 import li.sata.animetoanime.genericmodels.Character;
+import li.sata.animetoanime.genericmodels.Entry;
 import li.sata.animetoanime.genericmodels.EntryCompositeKey;
 import li.sata.animetoanime.genericmodels.Staff;
 import li.sata.animetoanime.genericmodels.VoiceActor;
@@ -54,6 +56,21 @@ class StaffSummary {
     }
 }
 
+class EntrySummary {
+    public int id;
+    public String name;
+    public String imageUrl;
+
+    EntrySummary(Entry e) {
+        this.id = e.entryId;
+        this.name = e.name;
+        this.imageUrl = e.imageUrl;
+    }
+
+    public static EntrySummary toSummary(Entry e) {
+        return new EntrySummary(e);
+    }
+}
 
 @RestController
 public class WebController {
@@ -149,11 +166,25 @@ public class WebController {
         else 
             return null;
     }
+
+    class DailyDataSummary {
+        public String name;
+        public EntrySummary anime1;
+        public EntrySummary anime2;
+        public List<EntrySummary> shortestPath = new ArrayList<>();
+
+        DailyDataSummary(DailyData d) {
+            name = d.name;
+            anime1 = new EntrySummary(d.anime1);
+            anime2 = new EntrySummary(d.anime2);
+            shortestPath = d.shortestPath.stream().map(EntrySummary::toSummary).toList();
+        }
+    }
     
     @CrossOrigin
     @GetMapping("/daily")
-    public DailyData getDailyGame(@RequestParam LocalDate date) {
-        return service.getDailyData(date);
+    public DailyDataSummary getDailyGame(@RequestParam LocalDate date) {
+        return new DailyDataSummary(service.getDailyData(date));
     }
     
     @GetMapping("/cron")
