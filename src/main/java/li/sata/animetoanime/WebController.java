@@ -116,13 +116,13 @@ public class WebController {
     // (from staff member's position) (sourceId of staff, entryId of anime)
     @CrossOrigin 
     @GetMapping ("/anime/roles")
-    public AnimeRoles getAnimeRoles(@RequestParam int entryId, @RequestParam int sourceId) {
+    public ResponseEntity<AnimeRoles> getAnimeRoles(@RequestParam int entryId, @RequestParam int sourceId) {
         Anime a = animeRepo.findById(new EntryCompositeKey(entryId, sourceId)).orElse(null);
 
         if (a != null)
-            return new AnimeRoles(a);
+            return ResponseEntity.ok(new AnimeRoles(a));
         else 
-            return null;
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
     class StaffCredits {
@@ -137,13 +137,13 @@ public class WebController {
     // (from anime's position) (sourceId of anime, entryId of staff)
     @CrossOrigin 
     @GetMapping ("/staff/credits")
-    public StaffCredits getStaffCredits(@RequestParam int entryId, @RequestParam int sourceId) {
+    public ResponseEntity<StaffCredits> getStaffCredits(@RequestParam int entryId, @RequestParam int sourceId) {
         Staff s = staffRepo.findById(new EntryCompositeKey(entryId, sourceId)).orElse(null);
 
         if (s != null)
-            return new StaffCredits(s);
+            return ResponseEntity.ok(new StaffCredits(s));
         else 
-            return null;
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
     class VACharacters {
@@ -158,13 +158,13 @@ public class WebController {
     // (from anime's position) (sourceId of anime, entryId of voice actor)
     @CrossOrigin 
     @GetMapping ("/staff/characters")
-    public VACharacters getVACharacters(@RequestParam int sourceId, @RequestParam int entryId) {
+    public ResponseEntity<VACharacters> getVACharacters(@RequestParam int sourceId, @RequestParam int entryId) {
         VoiceActor v = (VoiceActor) staffRepo.findById(new EntryCompositeKey(entryId, sourceId)).orElse(null);
 
         if (v != null)
-            return new VACharacters(v);
+            return ResponseEntity.ok(new VACharacters(v));
         else 
-            return null;
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
     class DailyDataSummary {
