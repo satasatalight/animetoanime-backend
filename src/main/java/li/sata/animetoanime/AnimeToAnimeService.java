@@ -78,11 +78,11 @@ public class AnimeToAnimeService {
 
         // get staff lists for both anime
         StaffFuture f1 = getAnimeStaff(anime1.entryId);
-        allFutures.add(f1.future);
+         if (f1.future != null) allFutures.add(f1.future);
 		List<Staff> staffList1 = f1.list;
 
         StaffFuture f2 = getAnimeStaff(anime2.entryId);
-        allFutures.add(f2.future);
+        if (f2.future != null) allFutures.add(f2.future);
 		List<Staff> staffList2 = f2.list;
 
         // if both are unreachable, give up on search
@@ -144,7 +144,7 @@ public class AnimeToAnimeService {
             System.out.println("Visting Anime: " + curAnime.name);
 
             StaffFuture sf = getAnimeStaff(curAnime.entryId);
-            allFutures.add(sf.future);
+            if (sf.future != null) allFutures.add(sf.future);
             List<Staff> animeStaff = sf.list;
 
             // jaikan returned a 500 http error:
@@ -176,7 +176,7 @@ public class AnimeToAnimeService {
                 System.out.println("Visting Staff: " + curStaff.name);
 
                 AnimeFuture af = getStaffAnime(curStaff.entryId);
-                allFutures.add(af.future);
+                if (af.future != null) allFutures.add(af.future);
                 List<Anime> staffAnimes = af.list;
 
                 // if repo returned an error (null value), 
